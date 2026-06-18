@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6 Thinking Hats</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+    /* ── ADMIN PAGE ── */
+    .page-admin { max-width: 580px; margin: 0 auto; padding: 32px 16px; }
+    .card {
+      background: white; border-radius: 20px; padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+    .card-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { color: #666; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+
+    label { font-size: 13px; font-weight: 600; color: #444; display: block; margin-bottom: 6px; }
+    textarea {
+      width: 100%; border: 1.5px solid #ddd; border-radius: 10px;
+      padding: 12px 14px; font-size: 15px; resize: vertical; min-height: 140px;
+      outline: none; font-family: inherit; line-height: 1.6;
+    }
+    textarea:focus { border-color: #6366f1; }
+    .hint { font-size: 12px; color: #999; margin-top: 6px; }
+
+    .btn-assign {
+      display: block; width: 100%; margin-top: 20px;
+      background: #6366f1; color: white; border: none; border-radius: 10px;
+      padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-assign:hover { background: #4f46e5; }
+
+    .notice {
+      margin-top: 16px; padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; line-height: 1.5;
+    }
+    .notice.success { background: #f0fdf4; color: #166534; }
+    .notice.error   { background: #fef2f2; color: #991b1b; }
+
+    .result-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .result-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; background: #f9fafb; border-radius: 10px;
+    }
+    .r-emoji { font-size: 24px; min-width: 32px; text-align: center; }
+    .r-info { flex: 1; min-width: 0; }
+    .r-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .r-hat  { font-size: 12px; color: #888; margin-top: 2px; }
+    .btn-copy {
+      background: #6366f1; color: white; border: none; border-radius: 7px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; transition: background .15s;
+    }
+    .btn-copy:hover   { background: #4f46e5; }
+    .btn-copy.copied  { background: #16a34a; }
+
+    /* ── HAT CARD PAGE ── */
+    .secret-bar {
+      background: #1e1b4b; color: #c7d2fe;
+      text-align: center; padding: 9px 16px;
+      font-size: 12px; font-weight: 600; letter-spacing: .8px;
+    }
+    .hat-page { min-height: 100vh; display: flex; flex-direction: column; }
+    .hat-header {
+      padding: 36px 24px 48px; text-align: center; color: white;
+    }
+    .hat-emoji  { font-size: 68px; line-height: 1; margin-bottom: 14px; }
+    .hat-name   { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .hat-sub    { font-size: 15px; opacity: .85; margin-bottom: 12px; }
+    .hat-badge  {
+      display: inline-block; background: rgba(255,255,255,.22);
+      border-radius: 20px; padding: 5px 18px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .hat-body {
+      background: white; border-radius: 28px 28px 0 0;
+      margin-top: -20px; padding: 28px 20px 40px; flex: 1;
+      max-width: 640px; width: 100%; align-self: center;
+    }
+    .section { margin-bottom: 22px; }
+    .sec-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: #aaa; margin-bottom: 10px;
+    }
+
+    .ammo-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .ammo-list li {
+      background: #f8fafc; border-radius: 9px;
+      padding: 10px 14px; font-size: 14px; line-height: 1.55; color: #374151;
+      border-left: 3px solid #e5e7eb;
+    }
+
+    .kapan-box {
+      background: #fffbeb; border-left: 3px solid #f59e0b;
+      border-radius: 0 9px 9px 0; padding: 12px 16px;
+      font-size: 14px; line-height: 1.6; color: #78350f;
+    }
+
+    .contoh-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .contoh-list li {
+      background: #f5f3ff; border-left: 3px solid #8b5cf6;
+      border-radius: 0 9px 9px 0; padding: 11px 14px;
+      font-size: 13px; font-style: italic; line-height: 1.6; color: #4c1d95;
+    }
+    .contoh-list li::before { content: '"'; }
+    .contoh-list li::after  { content: '"'; }
+
+    .error-page {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100vh; text-align: center; padding: 40px;
+    }
+    .error-page h2 { font-size: 22px; margin-bottom: 10px; color: #1f2937; }
+    .error-page p  { color: #6b7280; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+const HATS = [
+  {
+    id: 'putih',
+    emoji: '⚪',
+    nama: 'Topi Putih',
+    sub: 'Data, Fakta, & Angka',
+    posisi: 'NETRAL',
+    bg: 'linear-gradient(135deg,#4b5563,#6b7280)',
+    accent: '#6b7280',
+    amunisi: [
+      'Total staf operasional adalah 20 orang.',
+      '70% komplain menumpuk di Sabtu pagi (jam 08.00–12.00). Rata-rata ada 15 chat/telepon masuk yang terabaikan.',
+      'Klien terbesar menyumbang 40% dari total omset perusahaan.',
+      'Kompetitor B sudah pakai weekend shift sejak bulan lalu dan sukses merebut 3 klien dari kita.',
+    ],
+    kapan: 'Jika ada topi lain yang mulai berasumsi, melebih-lebihkan cerita, atau pakai perasaan tanpa bukti nyata — potong mereka dengan fakta!',
+    contoh: [
+      'Potong! Anda bilang "semua staf capek", tapi data HRD menunjukkan bulan lalu hanya 3 dari 20 staf yang izin sakit.',
+      'Faktanya, komplain menumpuk khusus di Sabtu pagi jam 08.00–12.00, bukan seharian penuh.',
+      'Menurut data keuangan, kalau kita kehilangan klien terbesar ini, perusahaan bakal merugi 40% dan terpaksa melakukan PHK.',
+      'Jam kerja kita saat ini 40 jam/minggu. Kalau ditambah Sabtu 4 jam, secara hukum itu dihitung lembur.',
+    ],
+  },
+  {
+    id: 'merah',
+    emoji: '🔴',
+    nama: 'Topi Merah',
+    sub: 'Emosi, Perasaan, & Intuisi',
+    posisi: 'KONTRA',
+    bg: 'linear-gradient(135deg,#b91c1c,#dc2626)',
+    accent: '#dc2626',
+    amunisi: [
+      'Anda sendiri sudah merasa jenuh (burnout) dan sering pusing di hari Jumat malam karena membayangkan kerjaan.',
+      'Anda tahu mayoritas tim punya anak kecil/keluarga yang hanya bisa ditemui di hari Sabtu–Minggu.',
+      'Anda punya firasat kuat: kalau aturan ini jalan, suasana kantor bakal jadi toksik dan saling sikut.',
+    ],
+    kapan: 'Jika Topi Kuning atau Putih mulai bicara terlalu robotik (hanya mikirin uang/data) dan mengabaikan kesejahteraan manusia.',
+    contoh: [
+      'Saya harus potong. Topi Putih cuma lihat angka, tapi tidak merasakan rasanya dikomplain klien sambil kepala pusing karena kurang tidur!',
+      'Saya merasa kebijakan wajib masuk Sabtu ini egois dan bikin saya tidak termotivasi lagi buat kerja maksimal.',
+      'Jujur, saya punya firasat buruk: kalau kebijakan ini dipaksakan bulan depan, bakal banyak staf yang resign massal karena stres.',
+      'Saya merasa cemas dan tidak tenang kalau weekend saya yang berharga harus direnggut lagi oleh kantor.',
+    ],
+  },
+  {
+    id: 'kuning',
+    emoji: '🟡',
+    nama: 'Topi Kuning',
+    sub: 'Optimisme & Sisi Positif',
+    posisi: 'PRO',
+    bg: 'linear-gradient(135deg,#b45309,#d97706)',
+    accent: '#d97706',
+    amunisi: [
+      'Anda tahu direksi menjanjikan bonus performa besar jika klien utama berhasil dipertahankan.',
+      'Anda ingin naik jabatan, dan momen ini pas untuk menunjukkan dedikasi ke atasan.',
+      'Anda yakin kerja setengah hari di hari Sabtu itu sepele dibanding keuntungan finansialnya.',
+    ],
+    kapan: 'Jika Topi Hitam atau Merah mulai menyebarkan aura negatif, ketakutan, atau kepasrahan yang bikin tim kelihatan lemah.',
+    contoh: [
+      'Tunggu dulu! Jangan cuma lihat capeknya. Kalau kita bisa amankan klien besar itu di hari Sabtu, bonus performa tim kita akhir tahun pasti melesat!',
+      'Ini justru kesempatan bagus buat kita belajar time management dan membuktikan ke direksi kalau tim kita itu tangguh.',
+      'Piket Sabtu kan cuma setengah hari. Berarti kita masih punya sisa hari Sabtu dan Minggu penuh buat istirahat.',
+      'Kalau kita respon cepat di hari Sabtu, kerjaan hari Senin bakal jauh lebih ringan karena tidak ada tumpukan komplain.',
+    ],
+  },
+  {
+    id: 'hitam',
+    emoji: '⚫',
+    nama: 'Topi Hitam',
+    sub: 'Risiko, Hambatan, & Hukum',
+    posisi: 'KONTRA',
+    bg: 'linear-gradient(135deg,#111827,#1f2937)',
+    accent: '#374151',
+    amunisi: [
+      'Biaya operasional kantor (listrik, AC, internet, lembur) untuk buka hari Sabtu belum dianggarkan. Uang perusahaan bisa tekor.',
+      'UU Ketenagakerjaan melarang penambahan jam kerja tanpa perhitungan lembur yang jelas. Perusahaan bisa kena sanksi/denda.',
+      'Hari Sabtu departemen Finance, Legal, dan IT libur. Kalau ada masalah sistem atau pembayaran, operasional tidak bisa berbuat apa-apa.',
+    ],
+    kapan: 'Setiap kali Topi Kuning atau Topi Hijau mengeluarkan ide yang terlalu manis, gampang, atau halu — serang dengan risiko nyata!',
+    contoh: [
+      'Saya tidak setuju dengan Topi Kuning. Anda bilang bonus naik, tapi sudahkah Anda hitung biaya listrik, AC, dan lembur 20 orang setiap Sabtu? Anggaran kita bisa jebol!',
+      'Rencana ini bakal gagal total karena koordinasi akan macet. Departemen Finance dan Legal kan libur hari Sabtu, kalau ada masalah pembayaran gimana?',
+      'Risiko burnout itu nyata. Staf yang dipaksa kerja 6 hari seminggu fokusnya bakal turun, malah makin banyak bikin blunder ke klien.',
+      'Aturan hukum ketenagakerjaan itu ketat soal lembur. Kalau kita langgar, perusahaan bisa dituntut!',
+    ],
+  },
+  {
+    id: 'hijau',
+    emoji: '🟢',
+    nama: 'Topi Hijau',
+    sub: 'Kreativitas & Solusi Alternatif',
+    posisi: 'PRO-SOLUTIF',
+    bg: 'linear-gradient(135deg,#15803d,#16a34a)',
+    accent: '#16a34a',
+    amunisi: [
+      'Anda tahu ada teknologi AI/Chatbot yang murah yang bisa disetting untuk balas komplain otomatis.',
+      'Anda tahu konsep WFH sangat mungkin diterapkan untuk operasional via HP/laptop.',
+      'Anda punya ide sistem barter hari libur: piket Sabtu → libur Senin.',
+    ],
+    kapan: 'Jika diskusi mulai stuck karena Topi Hitam dan Topi Kuning cuma berdebat kusir "Bisa vs Gak Bisa" — masuk sebagai juru selamat dengan ide gila!',
+    contoh: [
+      'Daripada debat masuk kantor atau tidak, kenapa kita tidak pakai sistem WFH lewat HP saja? Klien terlayani, staf gak perlu ongkos ke kantor.',
+      'Gimana kalau piketnya digilir? Cuma butuh 2 orang per Sabtu, bukan seluruh tim serentak. Yang piket Sabtu, boleh libur Senin!',
+      'Kenapa kita gak pakai AI/Chatbot otomatis dulu di Sabtu pagi? Staf baru turun tangan kalau chatbot-nya gak bisa jawab.',
+      'Gimana kalau kita outsource/rekrut anak magang khusus untuk shift Sabtu pagi? Jadi tim inti kita tetap bisa libur.',
+    ],
+  },
+  {
+    id: 'biru',
+    emoji: '🔵',
+    nama: 'Topi Biru',
+    sub: 'Pengatur Lalu Lintas & Kesimpulan',
+    posisi: 'NETRAL-PEMIMPIN',
+    bg: 'linear-gradient(135deg,#1d4ed8,#2563eb)',
+    accent: '#2563eb',
+    amunisi: [
+      'Anda dibekali stopwatch — waktu diskusi hanya 5 menit.',
+      'Anda punya kertas catatan untuk merangkum semua poin.',
+      'Anda adalah bos dari rapat ini. Semua topi harus patuh pada Anda.',
+    ],
+    kapan: 'Jika suasana sudah terlalu personal, saling serang pribadi, atau ada satu topi yang mendominasi pembicaraan terlalu lama.',
+    contoh: [
+      'Stop! Topi Hitam dan Topi Kuning, kalian sudah debat kusir terlalu lama. Sekarang saya mau dengar solusi alternatif dari Topi Hijau!',
+      'Topi Merah, emosi Anda kami catat. Sekarang, Topi Putih, tolong validasi pakai data — apakah ketakutan Topi Merah itu masuk akal?',
+      'Waktu kita sisa 2 menit. Mari fokus merangkum jalan tengah: sistem piket WFH bergilir atau pakai chatbot?',
+      'Harap tenang semuanya! Ingat warna topi kalian masing-masing. Ayo kembali ke jalur diskusi.',
+    ],
+  },
+];
+
+/* ── utils ── */
+function enc(id)   { return btoa(id); }
+function dec(code) { try { return atob(code); } catch(e) { return null; } }
+function esc(s)    { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ── admin page ── */
+function renderAdmin() {
+  document.getElementById('root').innerHTML = `
+    <div class="page-admin">
+      <div class="card">
+        <div class="card-title">🎩 6 Thinking Hats — Trainer</div>
+        <div class="card-sub">
+          Ketik nama peserta (satu baris per orang, maksimal 6).<br>
+          Setelah dibagikan, kirim link ke masing-masing peserta secara pribadi lewat DM/chat.
+        </div>
+
+        <label for="names-input">Nama Peserta</label>
+        <textarea id="names-input" placeholder="Contoh:&#10;Budi&#10;Siti&#10;Dani&#10;Rahma"></textarea>
+        <div class="hint">Pisahkan tiap nama dengan Enter. Maksimal 6 orang.</div>
+
+        <button class="btn-assign" onclick="doAssign()">🎲 Bagikan Topi Secara Acak</button>
+
+        <div id="notice" style="display:none"></div>
+        <div id="results"></div>
+      </div>
+    </div>
+  `;
+}
+
+function doAssign() {
+  const raw   = document.getElementById('names-input').value;
+  const names = raw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6);
+  const notice = document.getElementById('notice');
+  const results = document.getElementById('results');
+
+  if (names.length === 0) {
+    notice.className = 'notice error';
+    notice.textContent = 'Masukkan minimal 1 nama peserta!';
+    notice.style.display = 'block';
+    results.innerHTML = '';
+    return;
+  }
+
+  const assigned = shuffle(HATS).slice(0, names.length);
+  const base = location.href.split('#')[0];
+
+  notice.className = 'notice success';
+  notice.innerHTML = `✅ ${names.length} topi sudah dibagikan! Salin link masing-masing dan kirim via DM/chat — jangan bocorkan topi orang lain.`;
+  notice.style.display = 'block';
+
+  results.innerHTML = '<div class="result-list">' +
+    names.map((name, i) => {
+      const hat  = assigned[i];
+      const link = base + '#' + enc(hat.id);
+      return `
+        <div class="result-row">
+          <span class="r-emoji">${hat.emoji}</span>
+          <div class="r-info">
+            <div class="r-name">${esc(name)}</div>
+            <div class="r-hat">${hat.nama} — ${hat.posisi}</div>
+          </div>
+          <button class="btn-copy" data-link="${esc(link)}" onclick="doCopy(this)">Salin Link</button>
+        </div>`;
+    }).join('') +
+  '</div>';
+}
+
+function doCopy(btn) {
+  const link = btn.getAttribute('data-link');
+  navigator.clipboard.writeText(link).then(() => {
+    btn.textContent = '✓ Disalin!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Salin Link'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    /* fallback for file:// in some browsers */
+    const ta = document.createElement('textarea');
+    ta.value = link;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✓ Disalin!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Salin Link'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+/* ── hat card ── */
+function renderHatCard(code) {
+  const hatId = dec(code);
+  const hat   = HATS.find(h => h.id === hatId);
+
+  if (!hat) {
+    document.getElementById('root').innerHTML = `
+      <div class="error-page">
+        <div style="font-size:48px;margin-bottom:16px">😕</div>
+        <h2>Link tidak valid</h2>
+        <p>Minta trainer untuk kirim ulang link-mu.</p>
+      </div>`;
+    return;
+  }
+
+  document.title = hat.emoji + ' ' + hat.nama;
+
+  const ammo   = hat.amunisi.map(a => `<li>${esc(a)}</li>`).join('');
+  const contoh = hat.contoh.map(c  => `<li>${esc(c)}</li>`).join('');
+
+  document.getElementById('root').innerHTML = `
+    <div class="secret-bar">🔒 RAHASIA — Jangan tunjukkan ke peserta lain!</div>
+    <div class="hat-page">
+      <div class="hat-header" style="background:${hat.bg}">
+        <div class="hat-emoji">${hat.emoji}</div>
+        <div class="hat-name">${hat.nama}</div>
+        <div class="hat-sub">${hat.sub}</div>
+        <div class="hat-badge">Posisi: ${hat.posisi}</div>
+      </div>
+      <div class="hat-body">
+        <div class="section">
+          <div class="sec-title">💣 Amunisi Kamu</div>
+          <ul class="ammo-list">${ammo}</ul>
+        </div>
+        <div class="section">
+          <div class="sec-title">🎯 Kapan Menyerang</div>
+          <div class="kapan-box">${esc(hat.kapan)}</div>
+        </div>
+        <div class="section">
+          <div class="sec-title">💬 Contoh Kalimat</div>
+          <ul class="contoh-list">${contoh}</ul>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── router ── */
+const hash = location.hash.slice(1);
+if (hash) renderHatCard(hash);
+else      renderAdmin();
+</script>
+</body>
+</html>
